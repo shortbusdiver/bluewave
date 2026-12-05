@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Blue Wave Service · Test drive</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Test drive of the Blue Wave Lift & Equipment service-request portal.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain-spoken shop-floor tool; fast, sure, no fluff.
+   IDEA: a service work order ticket, the yellow-tagged kind clipped to a lift.
+   PICTURE: the working app itself: serial plate photo, read-out line, ticket cards.
+   COLOUR and TYPE: Blue Wave royal blue fields, gold accent from the swoosh; Archivo, heavy italic caps for headings like the logo.
+   LAYOUT: one phone-width column, blue band header with logo plate, sticky action bar. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1330);--card:light-dark(#f4f6fc,#141d45);--ink:light-dark(#121a3a,#eef1fb);--mut:light-dark(#56608a,#a8b1d6);--line:light-dark(#dde2f2,#26326a);--edge:light-dark(#737d9f,#7d89bd);--link:light-dark(#2d47a6,#ffd166);--blue:#2d47a6;--blued:#1f327c;--gold:#f4b223;--red:light-dark(#b42b25,#ff8a80);--ok:#177245;--alert:#b42b25}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.05;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(28px,7vw,40px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;position:sticky;top:0;z-index:5}
+.top .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plate{background:#fff;border-radius:10px;padding:5px 9px;display:flex;flex:none}.plate img{height:30px;display:block}
+.who{margin-left:auto;text-align:right;font-size:13px;line-height:1.25}.who b{display:block;font-size:15px}
+.wrap{max-width:760px;margin:auto;padding:18px 16px 110px}
+.lead{color:var(--mut);margin:6px 0 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;border:2px solid transparent;background:var(--blue);color:#fff;font-weight:800;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--gold);color:#1a1a1a}.btn.ghost{background:transparent;border-color:var(--edge);color:var(--ink)}.btn.sm{min-height:44px;padding:0 12px;font-size:14px}.btn.full{width:100%}.btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+label.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--gold)}
+.skip{position:absolute;left:8px;top:-60px;z-index:9;background:#fff;color:#121a3a;border:2px solid #121a3a;border-radius:8px;padding:10px 14px;font-weight:800}.skip:focus{top:8px}
+.foot{text-align:center;margin-top:28px}
+.tour{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:8;max-width:560px;margin:auto;background:#121a3a;color:#fff;border-radius:16px;padding:12px 14px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:5px solid #f4b223}
+body.hastabs .tour{bottom:calc(72px + env(safe-area-inset-bottom))}
+.tour.mini{background:none;box-shadow:none;border:0;padding:0;left:auto;right:12px;width:auto}
+.tbar{display:flex;align-items:center;font-size:13px;color:#c9d0ee}.tx{margin-left:auto;background:none;border:0;color:#fff;text-decoration:underline;min-height:44px;min-width:44px;cursor:pointer;font-size:14px}
+.tprog{height:6px;background:#2a3566;border-radius:9px;margin:2px 0 8px;overflow:hidden}.tprog i{display:block;height:100%;background:#f4b223}
+.tt{font-size:19px;color:#fff}.td{margin:6px 0 12px;font-size:15px;color:#e6e9f7}
+.tour .btn.ghost{color:#fff;border-color:#8f9bd0}.tour :focus-visible{outline-color:#fff}
+.wrap{padding-bottom:290px}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 6px var(--gold)}
+.top :focus-visible,.hero :focus-visible{outline-color:#fff}
+label{display:block;font-weight:600;margin:16px 0 6px}.hint{font-weight:400;color:var(--mut);font-size:14px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--edge);border-radius:10px;background:var(--bg);font-size:16px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);outline:none}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.tkt{display:block;width:100%;text-align:left;background:var(--card);border:0;border-left:6px solid var(--gold);border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer}
+.tkt .r1{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.tkt .no{font-weight:800;font-style:italic;white-space:nowrap}.tkt .co{font-weight:600}
+.tkt .r2{display:block;color:var(--mut);font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--line);white-space:nowrap}
+.pill.new{background:var(--gold);color:#1a1a1a}.pill.dispatched,.pill.en_route,.pill.on_site{background:var(--blue);color:#fff}.pill.complete{background:var(--ok);color:#fff}.pill.urgent{background:var(--alert);color:#fff}
+.serial{font:800 22px/1.2 Archivo,sans-serif;letter-spacing:.06em;overflow-wrap:anywhere}
+.shot{position:relative;border-radius:14px;overflow:hidden;background:var(--card);border:2px dashed var(--line);min-height:190px;display:grid;place-items:center;text-align:center;padding:16px}
+.shot img{width:100%;max-height:340px;object-fit:contain;display:block}
+.shot.has{padding:0;border-style:solid}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:0 14px;border-radius:99px;border:2px solid var(--edge);background:transparent;cursor:pointer;font-size:15px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.read{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
+.spin{width:18px;height:18px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 0.8s linear infinite;flex:none}
+@keyframes s{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{flex:1;min-height:48px;border:0;background:transparent;font-weight:600;font-size:14px;border-radius:10px;cursor:pointer;color:var(--mut)}.tabs button.on{color:var(--blue);background:var(--card)}
+:root[data-theme=dark] .tabs button.on{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button.on{color:#fff}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat{background:var(--card);border-radius:12px;padding:10px;text-align:center}.stat b{display:block;font-size:26px;font-style:italic}.stat span{font-size:13px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;font-size:15px}.kv dt{color:var(--mut)}.kv dd{margin:0;overflow-wrap:anywhere}
+.tl{list-style:none;padding:0;margin:0;font-size:14px}.tl li{padding:6px 0 6px 14px;border-left:3px solid var(--line)}.tl time{color:var(--mut);display:block;font-size:13px}
+.note{background:var(--gold);color:#1a1a1a;border-radius:10px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.empty{color:var(--mut);text-align:center;padding:28px 10px}
+.back{background:none;border:0;color:var(--link);font-weight:600;padding:8px 0;min-height:44px;cursor:pointer}
+:root[data-theme=dark] .back{color:var(--gold)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .back{color:var(--gold)}}
+.contact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}.contact input{min-height:44px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.sw select{min-height:40px;width:auto;flex:1 1 140px;padding:6px 10px;font-size:15px;background:#fff;color:#121a3a;border:0}
+.hero{background:var(--blue);color:#fff;border-radius:16px;padding:18px;margin:4px 0 16px;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-20px;bottom:-30px;width:180px;opacity:.9}
+.hero p{margin:6px 0 14px;max-width:26ch;position:relative}
+:root{--sea:light-dark(#e8eefb,#0f1a44);--land:light-dark(#ffffff,#1b2658)}
+.mapbox{border-radius:14px;overflow:hidden;border:2px solid var(--line);background:var(--sea)}.map{display:block;width:100%;height:auto;max-height:62vh;font-family:Archivo,sans-serif}
+.pin{cursor:pointer}.pin:focus{outline:none}.pin:focus circle{stroke:#f4b223}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:8px 0 4px}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tog{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;min-height:44px;margin:6px 0 0}.tog input{width:22px;min-height:22px}
+.stops{list-style:none;counter-reset:s;padding:0;margin:6px 0 14px}.stops li{counter-increment:s;position:relative;padding:8px 0 10px 40px;border-left:3px dashed var(--line);margin-left:13px;padding-left:24px}
+.stops li::before{content:counter(s);position:absolute;left:-15px;top:6px;width:27px;height:27px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.stops li.hq{counter-increment:none}.stops li.hq::before{content:"HQ";background:#1a1a1a;color:#f4b223;font-size:11px}
+.stops .hint{display:block}.lnk{display:block;background:none;border:0;padding:6px 0;min-height:44px;color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:600;text-align:left;cursor:pointer;font-size:15px}
+.day{border-top:4px solid var(--blue);padding-top:12px;margin-top:16px}
+a:not(.btn){color:var(--link)}
+.plan{white-space:pre-wrap;font-size:15px;margin-top:10px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.contact{grid-template-columns:1fr}.kv{grid-template-columns:7em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p class="lead">Loading Blue Wave Service…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" async></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>Date.now();
+const fmt=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+const rid=()=>Math.random().toString(36).slice(2,8);
+const STATUS={new:'New',reviewed:'Reviewed',dispatched:'Dispatched',en_route:'Tech en route',on_site:'Tech on site',complete:'Complete',cancelled:'Cancelled'};
+const OPEN=['new','reviewed','dispatched','en_route','on_site'];
+const ISSUES=['Won’t go up','Won’t come down','Leaking fluid','Locks won’t release','Arm / restraint issue','Noise or shaking','Cable / chain','Failed inspection','Other'];
+const WAVE='<svg viewBox="0 0 200 120" aria-hidden="true"><path d="M10 90 C60 10 140 10 190 60" fill="none" stroke="#f4b223" stroke-width="16" stroke-linecap="round"/><path d="M30 110 C70 50 130 45 180 85" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="12" stroke-linecap="round"/></svg>';
+
+let db=null,user=null,sample=null,demo=true,me={email:'',name:''},isAdmin=false;
+const S={companies:[],techs:[],workorders:[],config:[]};
+const localPhotos={};
+const V={mf:'all',rt:'',ru:false,rd:true,rl:true,rdate:'',es:false,whole:false,plan:'',planning:false,screen:'login',role:null,companyId:null,techId:null,sel:null,q:'',filter:'open',edit:null,form:null,busy:false,err:''};
+let hold=false;
+
+/* ---------- data ---------- */
+function sampleData(){
+  const t=now(),H=3600e3;
+  const C=(id,name,addr,lat,lng,email)=>({id,name,legal:name+' LLC',address:addr,lat,lng,phone:'(813) 555-01'+String(Math.floor(Math.random()*90)+10),notes:'Sample company.',contacts:[{name:'Service manager',email,phone:'',role:'Service manager'}],createdAt:t});
+  S.companies=[C('c-sample','Bay Area Auto Center','1200 N Dale Mabry Hwy, Tampa, FL 33607',27.9575,-82.5059,'service@bayareaauto.example'),C('c-s2','Gulf Coast Fleet Services','4500 Fruitville Rd, Sarasota, FL 34232',27.3375,-82.4757,'shop@gulfcoastfleet.example'),C('c-s3','Lakeland Truck & Auto','3220 US Hwy 98 N, Lakeland, FL 33805',28.0860,-81.9580,'service@lakelandtruck.example'),C('c-s4','Clearwater Motors','21000 US Hwy 19 N, Clearwater, FL 33765',27.9790,-82.7290,'parts@clearwatermotors.example'),C('c-s5','Brandon Tire Pros','1100 W Brandon Blvd, Brandon, FL 33511',27.9380,-82.3050,'office@brandontire.example')];
+  S.techs=[{id:'t-sample',name:'Jake Turner',email:'jake@bluewavelift.example',phone:'(813) 555-0190',active:true},{id:'t-s2',name:'Luis Ortega',email:'luis@bluewavelift.example',phone:'(813) 555-0191',active:true}];
+  const W=(n,cid,serial,make,model,bay,issues,down,status,techId,ago)=>({id:n,number:n,companyId:cid,companyName:S.companies.find(c=>c.id===cid).name,serial,serialSource:'photo',make,model,bay,issues,desc:'Sample request.',down,status,techId,by:'sample',createdAt:t-ago*H,updatedAt:t-ago*H,hist:[{at:t-ago*H,t:'Request submitted'}]});
+  S.workorders=[W('BW-SAMPLE-1','c-sample','RTL12-0918-4471','Rotary','SPOA10','Bay 3',['Locks won\u2019t release'],true,'new','',1),W('BW-SAMPLE-2','c-s2','CH-10AC-77812','Challenger','CL10V3','Bay 1',['Leaking fluid'],false,'new','',5),W('BW-SAMPLE-3','c-s3','RTL-SM14-2209','Rotary','SM14','Truck bay',['Won\u2019t go up'],true,'dispatched','t-s2',3),W('BW-SAMPLE-4','c-s4','CH-4015-55310','Challenger','4015','Bay 6',['Noise or shaking'],false,'dispatched','t-sample',20),W('BW-SAMPLE-5','c-s5','RTL-SPO10-6631','Rotary','SPO10','Bay 2',['Failed inspection'],false,'reviewed','',26)];
+}
+function sub(col){
+  let timer=setTimeout(()=>{V.err='Can’t reach saved data yet. Check your connection.';render()},10000);
+  db.collection(col).onSnapshot(s=>{
+    if(!s.metadata.fromCache){clearTimeout(timer);if(V.err.startsWith('Can’t reach'))V.err=''}
+    S[col]=s.docs.map(d=>({...d.data(),id:d.id}));
+    if(!hold)render();
+  },e=>{clearTimeout(timer);V.err='Data connection stopped ('+e.code+'). Reopen the page to reconnect.';render()});
+}
+const KEY='bluewave-testdrive-v1';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({c:S.companies,t:S.techs,w:S.workorders,cf:S.config,p:localPhotos}))}catch(e){V.err='This browser is out of space for test data. Use Reset test data at the bottom of the page to clear it.'}}
+function restore(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.w)&&Array.isArray(j.c)){S.companies=j.c;S.techs=j.t||[];S.workorders=j.w;S.config=j.cf||[];for(const[k,v]of Object.entries(j.p||{}))if(typeof v==='string'&&v.startsWith('data:image/'))localPhotos[k]=v;return true}}catch(e){}return false}
+async function put(col,id,data){
+  if(db){await db.doc(col+'/'+id).set(data);return}
+  const a=S[col],i=a.findIndex(x=>x.id===id);const row={...data,id};i<0?a.push(row):a[i]=row;persist();
+}
+async function patch(col,id,data){
+  if(db){await db.doc(col+'/'+id).update(data);return}
+  const r=S[col].find(x=>x.id===id);if(r)Object.assign(r,data);persist();
+}
+async function del(col,id){
+  if(db){await db.doc(col+'/'+id).delete();return}
+  S[col]=S[col].filter(x=>x.id!==id);persist();
+}
+async function savePhoto(id,url){if(db)await db.doc('photos/'+id).set({img:url,at:now()});else{localPhotos[id]=url;persist()}}
+async function loadPhoto(id){
+  if(!db)return localPhotos[id]||null;
+  try{const s=await db.doc('photos/'+id).get();const u=s.exists?s.data().img:null;return typeof u==='string'&&u.startsWith('data:image/')?u:null}catch(e){return null}
+}
+function focusErr(){const n=$('[role=alert]');if(n){n.tabIndex=-1;n.focus()}}
+async function act(fn){
+  if(V.busy)return;V.busy=true;V.err='';render();
+  try{await fn()}catch(e){V.err='That didn’t save ('+(e&&e.code||'error')+'). '+(e&&e.code==='invalid_argument'?'Your account may not have permission to make changes here.':'Please try again.')}
+  V.busy=false;render();if(V.err)focusErr();
+}
+
+/* ---------- role ---------- */
+const lc=s=>String(s||'').trim().toLowerCase();
+function resolve(email){
+  const e=lc(email);
+  const t=S.techs.find(x=>lc(x.email)===e&&x.active!==false);if(t)return{role:'tech',techId:t.id};
+  const c=S.companies.find(x=>(x.contacts||[]).some(k=>lc(k.email)===e));if(c)return{role:'customer',companyId:c.id};
+  return null;
+}
+function go(screen,extra){Object.assign(V,{screen,err:''},extra||{});hold=false;render();scrollTo(0,0);const h=$('main h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function enter(email){if(demo&&email)me.email=lc(email);
+  if(isAdmin&&!email){V.role='owner';return go('o-queue')}
+  const r=resolve(email);
+  if(!r){V.err='We couldn’t find '+(email||'that email')+'. Ask Blue Wave to add it to your company profile.';return render()}
+  Object.assign(V,r);go(r.role==='tech'?'t-list':'c-home');
+}
+
+/* ---------- pieces ---------- */
+const co=id=>S.companies.find(c=>c.id===id);
+const tech=id=>S.techs.find(t=>t.id===id);
+const wo=id=>S.workorders.find(w=>w.id===id);
+const pill=s=>`<span class="pill ${esc(s)}">${esc(STATUS[s]||s)}</span>`;
+function header(){
+  let who='';
+  if(V.role==='owner')who=`<b>Owner / Dispatch</b>${esc(me.email||'')}`;
+  if(V.role==='customer')who=`<b>${esc(co(V.companyId)?.name||'Customer')}</b>Customer`;
+  if(V.role==='tech')who=`<b>${esc(tech(V.techId)?.name||'Technician')}</b>Technician`;
+  let sw='';
+  if(isAdmin&&V.role){
+    const opt=(v,l,sel)=>`<option value="${esc(v)}"${sel?' selected':''}>${esc(l)}</option>`;
+    sw=`<div class="sw" style="flex-basis:100%"><select id="viewas" aria-label="Preview as">${opt('owner','Preview: Owner / Dispatch',V.role==='owner')}${S.companies.map(c=>opt('c:'+c.id,'Preview customer: '+c.name,V.role==='customer'&&V.companyId===c.id)).join('')}${S.techs.map(t=>opt('t:'+t.id,'Preview tech: '+t.name,V.role==='tech'&&V.techId===t.id)).join('')}</select></div>`;
+  }
+  return `<header class="top"><div class="in"><span class="plate"><img src="logo.png" alt="Blue Wave Lift and Equipment"></span>${V.role?`<div class="who">${who}</div>`:''}${sw}</div></header>`;
+}
+const notes=()=>(demo?'<p class="note">Test drive: your changes are saved only in this browser, on this device. Nothing is sent to Blue Wave.</p>':'')+(V.err?`<p class="note" role="alert" style="background:var(--alert);color:#fff">${esc(V.err)}</p>`:'');
+function ticket(w,showCo=true){
+  const t=tech(w.techId);
+  return `<button class="tkt" data-open="${esc(w.id)}" style="${w.down&&OPEN.includes(w.status)?'border-left-color:var(--red)':''}"><span class="r1"><span class="no">${esc(w.number)}</span>${showCo?`<span class="co">${esc(w.companyName)}</span>`:''}<span style="margin-left:auto">${pill(w.status)}</span></span><span class="r2">S/N ${esc(w.serial||'not read')} · ${esc([w.make,w.model].filter(Boolean).join(' ')||'Lift')} · ${esc(w.bay||'')}</span><span class="r2">${w.down&&OPEN.includes(w.status)?'<span class="pill urgent">Lift down</span> ':''}${esc((w.issues||[]).join(', '))}${t?' · Tech: '+esc(t.name):''} · ${esc(fmt(w.createdAt))}</span></button>`;
+}
+const match=(w,q)=>!q||[w.number,w.serial,w.barcode,w.companyName,w.make,w.model,w.bay,w.desc].some(x=>lc(x).includes(q));
+
+/* ---------- screens ---------- */
+const SCR={};
+const foot=()=>`<p class="foot hint"><button class="lnk" style="display:inline;min-height:44px" data-go="a11y">Accessibility</button> \u00b7 Need help? Call <a href="tel:+18136203393">813-620-3393</a><br><button class="lnk" style="display:inline;min-height:44px" id="resetdata">${V.rst?'Tap again to erase all test data':'Reset test data'}</button></p>`;
+SCR.a11y=()=>`<div class="wrap"><button class="back" data-back="1">\u2190 Back</button><h1>Accessibility</h1>
+<p>Blue Wave Lift &amp; Equipment wants every customer and technician to be able to use this service portal, including people who use screen readers, keyboards, voice control, magnification or high-contrast settings.</p>
+<h2 style="margin-top:22px">Our standard</h2><p>We design and test this portal to meet the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA. That includes:</p>
+<ul><li>Every feature works with a keyboard alone, with a visible focus outline.</li><li>Labels on every form field, and errors announced to screen readers.</li><li>Text and controls meet contrast minimums in light and dark mode.</li><li>Pages work when zoomed to 200% or more and on narrow phone screens.</li><li>Large tap targets, at least 44 pixels.</li><li>Photos have text descriptions, and nothing depends on color alone.</li></ul>
+<h2 style="margin-top:22px">Known limits and alternatives</h2><ul><li>The work-order map is visual. The numbered stop list under it has the same information.</li><li>Reading the serial number from a photo is optional. You can always type it, or call us instead.</li><li>You never have to use this portal. We take service requests by phone and email.</li></ul>
+<h2 style="margin-top:22px">Need help or found a problem?</h2><p>Call <a href="tel:+18136203393">813-620-3393</a> or email <a href="mailto:service@bluewavelift.com">service@bluewavelift.com</a> (Monday\u2013Friday, 8:00\u00a0AM\u20134:00\u00a0PM). Tell us what you were trying to do and what got in the way, and we\u2019ll help you complete your request and fix the issue.</p></div>`;
+SCR.login=()=>`<div class="wrap"><div class="hero">${WAVE}<h1>Service<br>requests</h1><p>Snap the lift’s serial plate, tell us what’s wrong, and we’ll dispatch a technician.</p></div>${notes()}
+<form id="login"><label for="em">Your email (required)</label><input id="em" type="email" autocomplete="email" inputmode="email" value="${esc(me.email)}" placeholder="you@yourshop.com" required>
+<button class="btn full" style="margin-top:14px">Sign in</button></form>
+${isAdmin?`<button class="btn ghost full" style="margin-top:10px" data-go="owner">Open owner dashboard</button>`:''}
+${demo?'<p class="hint" style="margin-top:14px">Practice sign-ins: <b>service@bayareaauto.example</b> (customer) or <b>jake@bluewavelift.example</b> (technician).</p>':''}<p class="hint" style="margin-top:18px">Your email must be on your company’s profile. Call Blue Wave if you can’t sign in.</p></div>`;
+
+SCR['c-home']=()=>{
+  const c=co(V.companyId);const mine=S.workorders.filter(w=>w.companyId===V.companyId).sort((a,b)=>b.createdAt-a.createdAt);
+  return `<div class="wrap">${notes()}<div class="hero">${WAVE}<h1>Need a lift<br>looked at?</h1><p>Start with a photo of the serial plate on the lift.</p><button class="btn gold" data-go="c-new">Request service</button></div>
+<h2>Your requests</h2>${mine.length?mine.map(w=>ticket(w,false)).join(''):'<p class="empty">No requests yet.</p>'}
+<details class="card"><summary><b>${esc(c?.name)}</b> company details</summary><dl class="kv" style="margin-top:10px"><dt>Official name</dt><dd>${esc(c?.legal)}</dd><dt>Address</dt><dd>${esc(c?.address)}</dd><dt>Phone</dt><dd>${esc(c?.phone)}</dd></dl><p class="hint">Set by Blue Wave. Call us to change these.</p></details></div>`;
+};
+
+SCR['c-new']=()=>{
+  const f=V.form;const c=co(V.companyId);
+  return `<div class="wrap"><button class="back" data-go="c-home">← Back</button><h1>New request</h1><p class="lead">${esc(c?.name)}</p><div id="cerr">${notes()}</div>
+<h3>1. Serial plate photo</h3>
+<div class="shot ${f.img?'has':''}" id="shot">${f.img?`<img src="${esc(f.img)}" alt="Serial plate photo">`:`<div><p style="margin:0 0 12px">Get the whole plate in frame, close up and in focus.</p></div>`}</div>
+<div class="row" style="margin-top:10px"><label class="btn" style="margin:0">Take photo<input id="cam" type="file" accept="image/*" capture="environment" class="sr"></label><label class="btn ghost" style="margin:0">Upload photo<input id="lib" type="file" accept="image/*" class="sr"></label></div>
+<div id="readout" role="status" aria-live="polite">${readout()}</div>
+<label for="serial">Serial number <span class="hint">read from the photo. Fix it if anything looks wrong.</span></label>
+<input id="serial" class="serial" value="${esc(f.serial)}" autocapitalize="characters" spellcheck="false" placeholder="e.g. RTL12-0918-4471">
+<div class="row"><div><label for="make">Make</label><input id="make" value="${esc(f.make)}" placeholder="Rotary"></div><div><label for="model">Model</label><input id="model" value="${esc(f.model)}" placeholder="SPOA10"></div></div>
+<h3 style="margin-top:26px">2. What’s wrong?</h3>
+<label for="bay">Where is the lift? <span class="hint">bay or location</span></label><input id="bay" value="${esc(f.bay)}" placeholder="Bay 3">
+<label>Problem <span class="hint">pick any that apply</span></label><div class="chips">${ISSUES.map(i=>`<button type="button" class="chip ${f.issues.includes(i)?'on':''}" data-issue="${esc(i)}" aria-pressed="${f.issues.includes(i)}">${esc(i)}</button>`).join('')}</div>
+<label for="desc">Details <span class="hint">fault codes, noises, when it started</span></label><textarea id="desc">${esc(f.desc)}</textarea>
+<label class="card" style="display:flex;gap:12px;align-items:center;font-weight:600;cursor:pointer"><input id="down" type="checkbox" style="width:24px;min-height:24px" ${f.down?'checked':''}> Lift is out of service or unsafe to use</label>
+<button class="btn gold full" id="submit" ${V.busy?'disabled':''} style="margin-top:12px">${V.busy?'Sending…':'Submit request'}</button></div>`;
+};
+function readout(){
+  const f=V.form;if(!f)return '';
+  if(f.reading)return `<div class="read"><span class="spin" aria-hidden="true"></span>${esc(f.reading)}</div>`;
+  if(f.readMsg)return `<div class="read">${esc(f.readMsg)}</div>`;
+  return '';
+}
+
+SCR['c-done']=()=>{const w=wo(V.sel);return `<div class="wrap"><div class="hero">${WAVE}<h1>Request<br>received</h1><p>Case <b>${esc(w?.number)}</b>. Our team will review it and dispatch a technician.</p></div>
+<button class="btn full" data-open="${esc(V.sel)}">View request</button><button class="btn ghost full" style="margin-top:10px" data-go="c-home">Done</button></div>`};
+
+SCR['o-queue']=()=>{
+  const q=lc(V.q);const all=S.workorders;
+  const cnt=s=>all.filter(w=>s.includes(w.status)).length;
+  const list=all.filter(w=>(V.filter==='open'?OPEN.includes(w.status):V.filter==='all'?true:w.status===V.filter)&&match(w,q)).sort((a,b)=>(b.down&&OPEN.includes(b.status))-(a.down&&OPEN.includes(a.status))||b.createdAt-a.createdAt);
+  const f=(v,l)=>`<button class="chip ${V.filter===v?'on':''}" data-filter="${v}" aria-pressed="${V.filter===v}">${l}</button>`;
+  return `<div class="wrap">${notes()}<h1>Work orders</h1>
+<div class="stats"><div class="stat"><b>${cnt(['new'])}</b><span>New</span></div><div class="stat"><b>${cnt(['reviewed'])}</b><span>Reviewed</span></div><div class="stat"><b>${cnt(['dispatched','en_route','on_site'])}</b><span>Out in field</span></div><div class="stat"><b>${all.filter(w=>w.down&&OPEN.includes(w.status)).length}</b><span>Lifts down</span></div></div>
+<input id="q" type="search" placeholder="Search serial, case #, company, model" value="${esc(V.q)}" aria-label="Search work orders">
+<div class="chips" style="margin:10px 0">${f('open','Open')}${f('new','New')}${f('dispatched','Dispatched')}${f('complete','Complete')}${f('all','All')}</div>
+<p class="sr" role="status" aria-live="polite">${list.length} work order${list.length===1?'':'s'} shown</p><div id="list">${list.length?list.map(w=>ticket(w)).join(''):'<p class="empty">No work orders here.</p>'}</div></div>`;
+};
+
+SCR['o-companies']=()=>`<div class="wrap">${notes()}<div class="row" style="align-items:center"><h1>Companies</h1><button class="btn gold sm" style="flex:none" data-edit-co="">Add company</button></div>
+${S.companies.length?S.companies.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<button class="tkt" data-edit-co="${esc(c.id)}"><span class="r1"><span class="co">${esc(c.name)}</span><span class="pill" style="margin-left:auto">${S.workorders.filter(w=>w.companyId===c.id&&OPEN.includes(w.status)).length} open</span></span><span class="r2">${esc(c.address)}</span><span class="r2">${(c.contacts||[]).length} contact(s)</span></button>`).join(''):'<p class="empty">No companies yet. Add one before customers can sign in.</p>'}</div>`;
+
+SCR['o-co']=()=>{
+  const c=V.edit;
+  return `<div class="wrap"><button class="back" data-go="o-companies">← Companies</button><h1>${c.id?'Edit company':'New company'}</h1>${notes()}
+<form id="coform"><label for="cn">Company name (required) <span class="hint">what customers and techs see</span></label><input id="cn" required value="${esc(c.name)}">
+<label for="cl">Official / legal name</label><input id="cl" value="${esc(c.legal)}">
+<label for="ca">Service address</label><textarea id="ca" style="min-height:70px">${esc(c.address)}</textarea>
+<label>Map location <span class="hint">used for the map and routing</span></label><div class="row"><input id="clat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude" value="${esc(c.lat??'')}"><input id="clng" inputmode="decimal" placeholder="Longitude" aria-label="Longitude" value="${esc(c.lng??'')}"></div><button type="button" class="btn ghost sm" id="locate" style="margin-top:8px">Find from address</button> <span id="locmsg" class="hint" role="status" aria-live="polite"></span>
+<label for="cp">Main phone</label><input id="cp" type="tel" value="${esc(c.phone)}">
+<label>Key contacts <span class="hint">these emails can sign in and request service</span></label>
+<div id="contacts">${(c.contacts||[]).map((k,i)=>contactRow(k,i)).join('')}</div>
+<button type="button" class="btn ghost sm" id="addk">Add contact</button>
+<label for="cnotes">Internal notes <span class="hint">lift count, gate codes, hours</span></label><textarea id="cnotes">${esc(c.notes)}</textarea>
+<button class="btn full" style="margin-top:16px" ${V.busy?'disabled':''}>Save company</button></form>
+${c.id?`<button class="btn danger full" style="margin-top:10px" id="delco">${V.confirm?'Tap again to delete':'Delete company'}</button>`:''}</div>`;
+};
+const contactRow=(k,i)=>`<div class="card contact" data-k="${i}"><input placeholder="Name" data-f="name" value="${esc(k.name)}" aria-label="Contact name"><input placeholder="Role" data-f="role" value="${esc(k.role)}" aria-label="Contact role"><input placeholder="Email" type="email" data-f="email" value="${esc(k.email)}" aria-label="Contact email"><input placeholder="Phone" type="tel" data-f="phone" value="${esc(k.phone)}" aria-label="Contact phone"><button type="button" class="btn ghost sm" data-rmk="${i}" aria-label="Remove contact ${i+1}">Remove</button></div>`;
+
+SCR['o-techs']=()=>`<div class="wrap">${notes()}<div class="row" style="align-items:center"><h1>Technicians</h1><button class="btn gold sm" style="flex:none" data-edit-t="">Add tech</button></div>
+${S.techs.length?S.techs.map(t=>`<button class="tkt" data-edit-t="${esc(t.id)}"><span class="r1"><span class="co">${esc(t.name)}</span><span class="pill" style="margin-left:auto">${t.active===false?'Inactive':S.workorders.filter(w=>w.techId===t.id&&OPEN.includes(w.status)).length+' assigned'}</span></span><span class="r2">${esc(t.email)} · ${esc(t.phone)}</span></button>`).join(''):'<p class="empty">No technicians yet.</p>'}</div>`;
+
+SCR['o-t']=()=>{const t=V.edit;return `<div class="wrap"><button class="back" data-go="o-techs">← Technicians</button><h1>${t.id?'Edit tech':'New tech'}</h1>${notes()}
+<form id="tform"><label for="tn">Name</label><input id="tn" required value="${esc(t.name)}"><label for="te">Email <span class="hint">used to sign in</span></label><input id="te" type="email" required value="${esc(t.email)}"><label for="tp">Phone</label><input id="tp" type="tel" value="${esc(t.phone)}">
+<label class="card" style="display:flex;gap:12px;align-items:center;cursor:pointer"><input id="ta" type="checkbox" style="width:24px;min-height:24px" ${t.active!==false?'checked':''}> Active</label>
+<button class="btn full" style="margin-top:12px" ${V.busy?'disabled':''}>Save technician</button></form>
+${t.id?`<button class="btn danger full" style="margin-top:10px" id="delt">${V.confirm?'Tap again to delete':'Delete technician'}</button>`:''}</div>`};
+
+SCR['t-list']=()=>{
+  const q=lc(V.q);const mine=S.workorders.filter(w=>w.techId===V.techId&&match(w,q));
+  const open=mine.filter(w=>OPEN.includes(w.status)).sort((a,b)=>(b.down-a.down)||a.createdAt-b.createdAt);
+  const done=mine.filter(w=>w.status==='complete').sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,10);
+  return `<div class="wrap">${notes()}<h1>My cases</h1><p class="lead">${open.length} open</p>${open.length?'<button class="btn gold full" data-go="t-route" style="margin-bottom:12px">My route</button>':''}
+<input id="q" type="search" placeholder="Search serial, case #, company" value="${esc(V.q)}" aria-label="Search cases">
+<div id="list">${open.length?open.map(w=>ticket(w)).join(''):'<p class="empty">Nothing assigned right now.</p>'}${done.length?'<h3 style="margin-top:22px">Recently completed</h3>'+done.map(w=>ticket(w)).join(''):''}</div></div>`;
+};
+
+SCR.wo=()=>{
+  const w=wo(V.sel);if(!w)return `<div class="wrap"><p class="empty">This work order isn’t available.</p></div>`;
+  const c=co(w.companyId)||{};const t=tech(w.techId);
+  const back=V.role==='owner'?'o-queue':V.role==='tech'?'t-list':'c-home';
+  const maps=c.address?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(c.address):'';
+  let actions='';
+  if(V.role==='owner'){
+    actions=`<div class="card"><h3>Review and dispatch</h3>
+<label for="atech">Technician</label><select id="atech"><option value="">Choose a technician</option>${S.techs.filter(x=>x.active!==false).map(x=>`<option value="${esc(x.id)}"${x.id===w.techId?' selected':''}>${esc(x.name)}</option>`).join('')}</select>
+<label for="awhen">Scheduled for</label><input id="awhen" type="datetime-local" value="${esc(w.when||'')}">
+<label for="anote">Note to tech</label><textarea id="anote" style="min-height:70px">${esc(w.dispatchNote||'')}</textarea>
+<div class="row" style="margin-top:12px">${w.status==='new'?`<button class="btn ghost" data-st="reviewed">Mark reviewed</button>`:''}<button class="btn gold" id="dispatch" ${V.busy?'disabled':''}>${w.techId?'Update dispatch':'Dispatch'}</button></div>
+<div class="row" style="margin-top:10px">${w.status!=='complete'?`<button class="btn ghost sm" data-st="complete">Close as complete</button>`:''}${w.status!=='cancelled'?`<button class="btn ghost sm" data-st="cancelled">Cancel</button>`:`<button class="btn ghost sm" data-st="new">Reopen</button>`}</div></div>`;
+  }
+  if(V.role==='tech'&&OPEN.includes(w.status)){
+    const nx={dispatched:['en_route','On my way'],reviewed:['en_route','On my way'],new:['en_route','On my way'],en_route:['on_site','Arrived on site'],on_site:['complete','Mark complete']}[w.status];
+    actions=`<div class="card"><h3>Update</h3><label for="tnote">Work notes <span class="hint">what you found and did</span></label><textarea id="tnote">${esc(w.techNotes||'')}</textarea>
+<div class="row" style="margin-top:12px"><button class="btn ghost" id="savenote">Save notes</button>${nx?`<button class="btn gold" data-st="${nx[0]}">${nx[1]}</button>`:''}</div></div>`;
+  }
+  return `<div class="wrap"><button class="back" data-go="${back}">← Back</button>
+<div class="row" style="align-items:center"><h1 style="flex:1 1 auto">${esc(w.number)}</h1><span style="flex:none">${pill(w.status)}</span></div>
+<p class="lead" style="margin-bottom:8px"><b>${esc(w.companyName)}</b> · ${esc(fmt(w.createdAt))}</p>${notes()}
+${w.down&&OPEN.includes(w.status)?'<p class="note" style="background:var(--alert);color:#fff">Lift reported out of service or unsafe</p>':''}
+<div class="card"><span class="hint">Serial number${w.serialSource==='photo'?' · read from photo':w.serialSource==='barcode'?' · from barcode':''}</span><div class="serial">${esc(w.serial||'Not provided')}</div>${w.barcode&&w.barcode!==w.serial?`<div class="hint">Barcode: ${esc(w.barcode)}</div>`:''}
+<dl class="kv" style="margin-top:10px"><dt>Lift</dt><dd>${esc([w.make,w.model].filter(Boolean).join(' ')||'Unknown')}</dd><dt>Location</dt><dd>${esc(w.bay||'Not given')}</dd><dt>Problem</dt><dd>${esc((w.issues||[]).join(', ')||'Not given')}</dd><dt>Details</dt><dd>${esc(w.desc||'None')}</dd><dt>Requested by</dt><dd>${esc(w.by)}</dd>${t?`<dt>Technician</dt><dd>${esc(t.name)}${w.when?' · '+esc(fmt(new Date(w.when).getTime())):''}</dd>`:''}${w.dispatchNote&&V.role!=='customer'?`<dt>Dispatch note</dt><dd>${esc(w.dispatchNote)}</dd>`:''}${w.techNotes?`<dt>Tech notes</dt><dd>${esc(w.techNotes)}</dd>`:''}</dl></div>
+<div class="shot has" id="wophoto"><p class="hint" style="padding:20px">Loading photo…</p></div>
+${actions}
+${V.role!=='customer'?`<div class="card"><h3>Site</h3><dl class="kv" style="margin-top:8px"><dt>Address</dt><dd>${esc(c.address)}${maps?`<br><a href="${esc(maps)}" target="_blank" rel="noopener">Open in Maps</a>`:''}</dd><dt>Main phone</dt><dd>${esc(c.phone)}</dd>${(c.contacts||[]).map(k=>`<dt>${esc(k.role||'Contact')}</dt><dd>${esc(k.name)}<br>${esc(k.phone)}${k.phone?` <a href="tel:${esc(String(k.phone).replace(/[^\d+]/g,''))}">Call</a>`:''}<br>${esc(k.email)}</dd>`).join('')}${c.notes?`<dt>Notes</dt><dd>${esc(c.notes)}</dd>`:''}</dl></div>`:''}
+<div class="card"><h3>History</h3><ul class="tl" style="margin-top:8px">${(w.hist||[]).slice().reverse().map(h=>`<li><time>${esc(fmt(h.at))}</time>${esc(h.t)}</li>`).join('')}</ul></div></div>`;
+};
+
+function tabs(){
+  if(V.role!=='owner')return '';
+  const b=(s,l,also=[])=>{const on=[s,...also].includes(V.screen)||(s==='o-queue'&&V.screen==='wo');return `<button class="${on?'on':''}" data-go="${s}"${on?' aria-current="page"':''}>${l}</button>`};
+  return `<nav class="tabs" aria-label="Dashboard sections">${b('o-queue','Work orders')}${b('o-map','Map')}${b('o-companies','Companies',['o-co'])}${b('o-techs','Technicians',['o-t'])}</nav>`;
+}
+
+/* ---------- map + routing ---------- */
+const HQ={lat:27.9446,lng:-82.3746,name:'Blue Wave HQ',address:'5110 Santa Fe Road, Tampa, FL 33619'};
+const FL=[[-87.63,30.99],[-85,31],[-84.86,30.71],[-82.2,30.57],[-81.45,30.71],[-81.4,30.3],[-81.25,29.8],[-81,29.2],[-80.6,28.6],[-80.55,28.1],[-80.4,27.6],[-80.1,27],[-80.03,26.4],[-80.1,25.8],[-80.35,25.3],[-80.6,25.15],[-81.1,25.15],[-81.25,25.6],[-81.7,25.9],[-81.8,26.3],[-82.05,26.5],[-82.25,26.9],[-82.6,27.4],[-82.75,27.8],[-82.8,28.2],[-82.7,28.7],[-82.75,29.1],[-83.1,29.3],[-83.4,29.65],[-83.65,29.9],[-84.1,30.1],[-84.35,30],[-84.9,29.75],[-85.3,29.68],[-85.4,29.9],[-85.85,30.2],[-86.4,30.4],[-87,30.38],[-87.4,30.3],[-87.6,30.28],[-87.45,30.5]];
+const CITIES=[['Tampa',27.95,-82.46],['Orlando',28.54,-81.38],['Miami',25.76,-80.19],['Jacksonville',30.33,-81.66],['Tallahassee',30.44,-84.28],['Fort Myers',26.64,-81.87],['Sarasota',27.34,-82.53],['Lakeland',28.04,-81.95],['St. Petersburg',27.77,-82.64],['Clearwater',27.97,-82.8],['Gainesville',29.65,-82.32],['Ocala',29.19,-82.14],['West Palm Beach',26.71,-80.05],['Pensacola',30.42,-87.22],['Daytona Beach',29.21,-81.02],['Brandon',27.94,-82.29],['Brooksville',28.56,-82.39],['Bradenton',27.5,-82.57]];
+const KX=Math.cos(28*Math.PI/180);
+const px=(lng,lat)=>[(lng+88)*100*KX,(31.2-lat)*100];
+const hav=(a,b)=>{const r=Math.PI/180,dA=(b.lat-a.lat)*r,dO=(b.lng-a.lng)*r;const h=Math.sin(dA/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dO/2)**2;return 7917.6*Math.asin(Math.sqrt(h))};
+const ROAD=1.3,MPH=40;
+const okLL=(lat,lng)=>Number.isFinite(lat)&&Number.isFinite(lng)&&lat>24&&lat<31.2&&lng>-88&&lng<-79.8;
+const hasLL=c=>c&&okLL(+c.lat,+c.lng);
+function stopsFor(list){
+  const m=new Map();
+  for(const w of list){const c=co(w.companyId);if(!hasLL(c))continue;
+    if(!m.has(c.id))m.set(c.id,{id:c.id,lat:+c.lat,lng:+c.lng,name:c.name,address:c.address,wos:[],down:false});
+    const s=m.get(c.id);s.wos.push(w);if(w.down)s.down=true}
+  return [...m.values()];
+}
+function pathLen(start,seq){let d=0,p=start;for(const s of seq){d+=hav(p,s);p=s}return d}
+function twoOpt(start,seq){
+  let best=seq.slice(),imp=true,n=best.length,guard=0;
+  while(imp&&guard++<50){imp=false;
+    for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){
+      const a=i?best[i-1]:start,b=best[i],c=best[j],d=best[j+1];
+      const before=hav(a,b)+(d?hav(c,d):0),after=hav(a,c)+(d?hav(b,d):0);
+      if(after<before-1e-9){best=[...best.slice(0,i),...best.slice(i,j+1).reverse(),...best.slice(j+1)];imp=true}
+    }}
+  return best;
+}
+function plan(stops,downFirst){
+  const groups=downFirst?[stops.filter(s=>s.down),stops.filter(s=>!s.down)]:[stops];
+  let cur=HQ;const out=[];
+  for(const g of groups){if(!g.length)continue;let rem=g.slice(),seg=[];const st=cur;
+    while(rem.length){rem.sort((a,b)=>hav(cur,a)-hav(cur,b));cur=rem.shift();seg.push(cur)}
+    seg=twoOpt(st,seg);out.push(...seg);cur=out[out.length-1]}
+  return out;
+}
+function gmaps(route){
+  if(!route.length)return '';
+  const a=s=>s.address||s.lat+','+s.lng;const r=route.slice(0,10);
+  const u='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(HQ.address)+'&destination='+encodeURIComponent(a(r[r.length-1]))+(r.length>1?'&waypoints='+encodeURIComponent(r.slice(0,-1).map(a).join('|')):'');
+  return u;
+}
+function mapSVG(pins,route,whole){
+  const pts=[HQ,...pins];
+  let x0,x1,y0,y1;
+  if(whole||pins.length===0){[x0,y0]=px(-87.8,31.1);[x1,y1]=px(-79.9,24.4)}
+  else{const P=pts.map(p=>px(p.lng,p.lat));x0=Math.min(...P.map(p=>p[0]));x1=Math.max(...P.map(p=>p[0]));y0=Math.min(...P.map(p=>p[1]));y1=Math.max(...P.map(p=>p[1]));
+    const span=Math.max(x1-x0,(y1-y0)*1.25,90);const cx=(x0+x1)/2,cy=(y0+y1)/2;x0=cx-span*.62;x1=cx+span*.62;y0=cy-span*.5;y1=cy+span*.5}
+  const W=x1-x0,H=y1-y0,u=W/100;
+  const poly=FL.map(p=>px(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const cities=CITIES.map(([n,la,lo])=>{const[x,y]=px(lo,la);return x>x0&&x<x1&&y>y0&&y<y1?`<circle cx="${x}" cy="${y}" r="${u*.45}" fill="var(--mut)"/><text x="${x+u*.9}" y="${y+u*.6}" font-size="${u*2.8}" fill="var(--mut)">${n}</text>`:''}).join('');
+  const flat=route.flat();const ord=new Map(flat.map((s,i)=>[s.id,i+1]));
+  const lines=route.map((d,i)=>d.length?`<polyline points="${[HQ,...d].map(p=>px(p.lng,p.lat).join(',')).join(' ')}" fill="none" stroke="${DAYCOL[i%DAYCOL.length]}" stroke-width="${u*.9}" stroke-dasharray="${u*2} ${u*1.2}" stroke-linejoin="round"/>`:'').join('');
+  const [hx,hy]=px(HQ.lng,HQ.lat);
+  const pinsSvg=pins.map(p=>{const[x,y]=px(p.lng,p.lat);const n=ord.get(p.id);const col=p.down?'#c0322b':p.wos.every(w=>w.techId)?'#2d47a6':'#f4b223';
+    return `<g class="pin" data-pin="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc((n?'Stop '+n+': ':'')+p.name+', '+p.wos.length+' open job'+(p.wos.length>1?'s':'')+(p.down?', lift down':'')+(p.wos.every(w=>w.techId)?', assigned':', needs a technician'))}"><circle cx="${x}" cy="${y}" r="${u*3.3}" fill="${col}" stroke="#fff" stroke-width="${u*.6}"/><text x="${x}" y="${y+u*1.25}" text-anchor="middle" font-size="${u*3.5}" font-weight="800" fill="${col==='#f4b223'?'#1a1a1a':'#fff'}">${n||p.wos.length}</text></g>`}).join('');
+  return `<svg class="map" viewBox="${x0} ${y0} ${W} ${H}" role="group" aria-label="Map of Florida work orders. Each pin is a button; the list below has the same information."><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="var(--sea)"/><polygon points="${poly}" fill="var(--land)" stroke="var(--line)" stroke-width="${u*.4}"/>${cities}${lines}<rect x="${hx-u*2.8}" y="${hy-u*2.8}" width="${u*5.6}" height="${u*5.6}" rx="${u}" fill="#1a1a1a" stroke="#f4b223" stroke-width="${u*.6}"/><text x="${hx}" y="${hy+u*.9}" text-anchor="middle" font-size="${u*2.8}" font-weight="800" fill="#f4b223">HQ</text>${pinsSvg}</svg>`;
+}
+const DEF={start:'07:30',end:'16:00',late:'17:30',svc:2.5};
+const okHM=v=>typeof v==='string'&&/^\d\d:\d\d$/.test(v);
+const mins=v=>+v.slice(0,2)*60+ +v.slice(3,5);
+function sched(){const c=(S.config||[]).find(x=>x.id==='schedule')||{};const r={start:okHM(c.start)?c.start:DEF.start,end:okHM(c.end)?c.end:DEF.end,late:okHM(c.late)?c.late:DEF.late,svc:+c.svc>0&&+c.svc<=10?+c.svc:DEF.svc};if(mins(r.late)<mins(r.end))r.late=r.end;return r}
+const hm=m=>{m=Math.round(m);let h=Math.floor(m/60),n=m%60;const ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(n).padStart(2,'0')+'\u00a0'+ap};
+const hhmm=m=>{m=Math.round(m);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const wk=d=>[0,6].includes(d.getDay());
+function nextWorkday(){const d=new Date();if(d.getHours()*60+d.getMinutes()>=mins(sched().start))d.setDate(d.getDate()+1);while(wk(d))d.setDate(d.getDate()+1);return ymd(d)}
+function addWorkdays(ds,n){const d=new Date(ds+'T12:00');while(wk(d))d.setDate(d.getDate()+1);while(n>0){d.setDate(d.getDate()+1);if(!wk(d))n--}return ymd(d)}
+const dayName=ds=>new Date(ds+'T12:00').toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+const driveMin=(a,b)=>hav(a,b)*ROAD/MPH*60;
+function schedule(stops,downFirst,startDate,allowLate){
+  const sc=sched(),S0=mins(sc.start),E=mins(sc.end),L=allowLate?mins(sc.late):E,svc=s=>s.wos.length*sc.svc*60;
+  const rem=stops.slice(),days=[];
+  while(rem.length&&days.length<60){
+    let cur=HQ,t=S0,day=[];
+    for(;;){
+      const near=a=>a.slice().sort((x,y)=>hav(cur,x)-hav(cur,y));
+      const fit=lim=>s=>t+driveMin(cur,s)+svc(s)<=lim;
+      const pool=downFirst&&rem.some(s=>s.down)?[rem.filter(s=>s.down),rem]:[rem];
+      let pick=null;
+      for(const lim of [E,L]){for(const p of pool){pick=near(p).find(fit(lim));if(pick)break}if(pick)break}
+      if(!pick&&!day.length)pick=near(pool[0])[0];
+      if(!pick)break;
+      t+=driveMin(cur,pick)+svc(pick);cur=pick;day.push(pick);rem.splice(rem.indexOf(pick),1);
+      if(!rem.length||t>=L)break;
+    }
+    if(downFirst){const d=twoOpt(HQ,day.filter(s=>s.down));day=[...d,...twoOpt(d.length?d[d.length-1]:HQ,day.filter(s=>!s.down))]}else day=twoOpt(HQ,day);
+    let p=HQ,tt=S0,miles=0;
+    const legs=day.map(s=>{const dm=hav(p,s)*ROAD;miles+=dm;tt+=dm/MPH*60;const arr=tt;tt+=svc(s);p=s;return{s,dm,arr,done:tt}});
+    const back=hav(p,HQ)*ROAD;
+    days.push({date:addWorkdays(startDate,days.length),legs,miles,finish:tt,back,backAt:tt+back/MPH*60,late:tt>E,over:tt>mins(sc.late)});
+  }
+  return days;
+}
+const DAYCOL=['#2d47a6','#d18a00','#177245','#8a3ab9','#c0322b'];
+function daysBlock(days){
+  if(!days.length)return '<p class="empty">No stops to route.</p>';
+  const sc=sched();const jobs=days.reduce((a,d)=>a+d.legs.reduce((b,l)=>b+l.s.wos.length,0),0);const mi=days.reduce((a,d)=>a+d.miles,0);
+  return `<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="stat"><b>${days.length}</b><span>Workday${days.length>1?'s':''}</span></div><div class="stat"><b>${jobs}</b><span>Jobs</span></div><div class="stat"><b>~${Math.round(mi)}</b><span>Miles</span></div></div>
+${days.map((d,i)=>`<div class="day" style="border-top-color:${DAYCOL[i%DAYCOL.length]}"><h3>Day ${i+1} \u00b7 ${esc(dayName(d.date))}</h3><p class="hint" style="margin:4px 0 0">${d.legs.length} stop${d.legs.length>1?'s':''} \u00b7 ~${Math.round(d.miles)} mi \u00b7 last job done ${hm(d.finish)} \u00b7 back at HQ ~${hm(d.backAt)}</p>
+${d.over?`<p class="note" style="background:var(--alert);color:#fff;margin-top:8px" role="alert">This job alone runs past ${hm(mins(sc.late))}. Split it across days or send two techs.</p>`:d.late?`<p class="note" style="margin-top:8px">Runs late: finishes after ${hm(mins(sc.end))}, before the ${hm(mins(sc.late))} cutoff.</p>`:''}
+<ol class="stops"><li class="hq"><b>Leave HQ ${hm(mins(sc.start))}</b></li>${d.legs.map(l=>`<li><b>${esc(l.s.name)}</b>${l.s.down?' <span class="pill urgent">Lift down</span>':''}<span class="hint">Arrive ${hm(l.arr)} \u00b7 done ${hm(l.done)}${l.done>mins(sc.end)?' (late)':''} \u00b7 ~${Math.round(l.dm)} mi drive</span><span class="hint">${esc(l.s.address)}</span>${l.s.wos.map(w=>`<button class="lnk" data-open="${esc(w.id)}">${esc(w.number)} \u00b7 ${esc((w.issues||[]).join(', ')||'Service')}${w.techId?'':' \u00b7 unassigned'}</button>`).join('')}</li>`).join('')}</ol>
+<a class="btn ghost sm" href="${esc(gmaps(d.legs.map(l=>l.s)))}" target="_blank" rel="noopener">Day ${i+1} in Google Maps</a></div>`).join('')}
+<p class="hint" style="margin-top:10px">${sc.svc}\u00a0h on site per job (a shop with 2 jobs counts 2). Drive times are estimates from straight-line distance at ~${MPH}\u00a0mph.</p>`;
+}
+function schedForm(){
+  const sc=sched();
+  if(!V.es)return `<p class="hint" style="margin:10px 0 0">Workday ${hm(mins(sc.start))}\u2013${hm(mins(sc.end))}, latest out ${hm(mins(sc.late))}, ${sc.svc}\u00a0h per job. ${V.role==='owner'?'<button class="lnk" style="display:inline;min-height:0;padding:0" id="editsched">Change</button>':''}</p>`;
+  return `<div class="row" style="margin-top:8px"><div><label for="ss">Start</label><input id="ss" type="time" value="${sc.start}"></div><div><label for="se">Normal end</label><input id="se" type="time" value="${sc.end}"></div><div><label for="sl">Latest out</label><input id="sl" type="time" value="${sc.late}"></div><div><label for="sv">Hours per job</label><input id="sv" type="number" min="0.5" max="10" step="0.25" value="${sc.svc}"></div></div><div class="row" style="margin-top:10px"><button class="btn sm" id="savesched">Save</button><button class="btn ghost sm" id="cancelsched">Cancel</button></div>`;
+}
+SCR['o-map']=()=>{
+  const open=S.workorders.filter(w=>OPEN.includes(w.status));
+  const shown=open.filter(w=>V.mf==='un'?!w.techId:V.mf==='down'?w.down:true);
+  const pins=stopsFor(shown);
+  const missing=[...new Set(shown.filter(w=>!hasLL(co(w.companyId))).map(w=>w.companyId))].map(co).filter(Boolean);
+  const techs=S.techs.filter(t=>t.active!==false);
+  if(!V.rdate)V.rdate=nextWorkday();
+  let days=[],rStops=[];
+  if(V.rt){rStops=stopsFor(open.filter(w=>w.techId===V.rt||(V.ru&&!w.techId)));days=schedule(rStops,V.rd,V.rdate,V.rl)}
+  const nJobs=days.reduce((a,d)=>a+d.legs.reduce((b,l)=>b+l.s.wos.length,0),0);
+  const f=(v,l)=>`<button class="chip ${V.mf===v?'on':''}" data-mf="${v}" aria-pressed="${V.mf===v}">${l}</button>`;
+  return `<div class="wrap">${notes()}<h1>Map</h1><p class="lead">${open.length} open work orders \u00b7 ${pins.length} locations</p>
+<div class="chips" style="margin-bottom:10px">${f('all','All open')}${f('un','Unassigned')}${f('down','Lifts down')}<button class="chip" data-whole="1">${V.whole?'Zoom to jobs':'Whole state'}</button></div>
+<div class="mapbox">${mapSVG(V.rt?rStops:pins,days.map(d=>d.legs.map(l=>l.s)),V.whole)}</div>
+<div class="legend">${V.rt?days.map((d,i)=>`<span><i style="background:${DAYCOL[i%DAYCOL.length]};border-radius:2px"></i>Day ${i+1}</span>`).join(''):''}<span><i style="background:#f4b223"></i>Needs a tech</span><span><i style="background:#2d47a6"></i>Assigned</span><span><i style="background:#c0322b"></i>Lift down</span><span><i style="background:#1a1a1a"></i>HQ</span></div>
+${missing.length?`<p class="note">Not on the map: ${missing.map(c=>esc(c.name)).join(', ')}. Open the company and add its map location.</p>`:''}
+<div class="card"><h3>Plan a route</h3>${schedForm()}
+<label for="rt">Technician</label><select id="rt"><option value="">Choose a technician</option>${techs.map(t=>`<option value="${esc(t.id)}"${t.id===V.rt?' selected':''}>${esc(t.name)} (${open.filter(w=>w.techId===t.id).length} assigned)</option>`).join('')}</select>
+<label for="rdate">First day</label><input id="rdate" type="date" value="${esc(V.rdate)}">
+<label class="tog"><input type="checkbox" id="ru" ${V.ru?'checked':''}> Include unassigned jobs</label>
+<label class="tog"><input type="checkbox" id="rd" ${V.rd?'checked':''}> Lift-down jobs first</label>
+<label class="tog"><input type="checkbox" id="rl" ${V.rl?'checked':''}> Allow a late finish, up to ${hm(mins(sched().late))}</label>
+${V.rt?daysBlock(days):''}
+${nJobs?`<button class="btn full" id="schedall" style="margin-top:12px" ${V.busy?'disabled':''}>Dispatch and schedule ${nJobs} job${nJobs>1?'s':''} to ${esc(tech(V.rt)?.name)}</button>`:''}</div>
+${sample?`<div class="card"><h3>Dispatch plan</h3><p class="hint">Claude looks at every open job and technician and suggests who goes where, day by day.</p><button class="btn ghost full" id="askplan" ${V.planning?'disabled':''}>${V.planning?'Working on it\u2026':'Suggest a dispatch plan'}</button><div id="plan" class="plan" aria-live="polite">${esc(V.plan||'')}</div></div>`:''}</div>`;
+};
+SCR['t-route']=()=>{
+  const mine=S.workorders.filter(w=>w.techId===V.techId&&OPEN.includes(w.status));
+  const stops=stopsFor(mine);const days=schedule(stops,true,nextWorkday(),true);
+  return `<div class="wrap"><button class="back" data-go="t-list">\u2190 My cases</button><h1>My route</h1><p class="lead">Lift-down jobs first, then the shortest order.</p>${notes()}
+<div class="mapbox">${mapSVG(stops,days.map(d=>d.legs.map(l=>l.s)),false)}</div>${schedForm()}${daysBlock(days)}</div>`;
+};
+async function askPlan(){
+  const open=S.workorders.filter(w=>OPEN.includes(w.status));
+  const data={hq:HQ,techs:S.techs.filter(t=>t.active!==false).map(t=>({id:t.id,name:t.name})),jobs:open.map(w=>{const c=co(w.companyId)||{};return{case:w.number,company:w.companyName,address:c.address,lat:c.lat,lng:c.lng,status:STATUS[w.status],liftDown:!!w.down,assignedTo:tech(w.techId)?.name||null,problem:(w.issues||[]).join(', '),submitted:new Date(w.createdAt).toISOString().slice(0,16)}})};
+  V.planning=true;V.plan='Thinking…';render();
+  try{
+    await sample('You are helping the dispatcher at Blue Wave Lift & Equipment, an automotive lift service company based in Tampa, Florida, plan today’s technician routes. Rules: each tech leaves HQ (5110 Santa Fe Road, Tampa) at '+hm(mins(sched().start))+'; each job takes about '+sched().svc+' hours on site; the normal day ends at '+hm(mins(sched().end))+' and no tech may be out past '+hm(mins(sched().late))+'; drive at about 40 mph. Jobs that do not fit roll to the next workday. Here are the open work orders and active technicians as JSON:\n\n'+JSON.stringify(data).slice(0,60000)+'\n\nSuggest a dispatch plan: assign each unassigned job to a technician and give each technician an ordered list of stops per day starting from HQ, with estimated arrival times. Put lift-down (out of service) jobs first, group nearby jobs, balance the workload, and keep already-assigned jobs with their technician unless moving one clearly saves a long drive (say so if you suggest it). Distances you estimate are approximate. Plain text only, no markdown symbols: one short section per technician with numbered stops (case number, company, city), then at most three short notes. Keep it under 250 words.',{cache:false,onText:({text})=>{V.plan=text;const el=$('#plan');if(el)el.textContent=text}});
+  }catch(e){V.plan=e&&e.code==='not_granted'?'Dispatch suggestions are turned off.':(e&&e.text)||'Couldn’t get a plan right now. Try again in a minute.'}
+  V.planning=false;render();
+}
+async function locate(){
+  const addr=$('#ca').value.trim();const msg=$('#locmsg');if(!addr){msg.textContent='Enter the service address first.';return}
+  if(!sample){msg.textContent='Automatic lookup isn’t available. Paste the latitude and longitude from Google Maps.';return}
+  msg.textContent='Finding location…';
+  try{const r=await sample.json('Give the approximate latitude and longitude of this Florida street address. Reply with only JSON {"lat":number,"lng":number,"confidence":"high"|"medium"|"low"}. Address: '+addr.slice(0,300),{modelTier:'default'});
+    const la=+r?.lat,lo=+r?.lng;if(!okLL(la,lo)){msg.textContent='Couldn’t place that address in Florida. Paste the coordinates from Google Maps.';return}
+    $('#clat').value=la.toFixed(5);$('#clng').value=lo.toFixed(5);msg.textContent='Location found'+(r.confidence==='low'?' (rough). Check it in Google Maps.':'. Save to keep it.');
+  }catch(e){msg.textContent='Lookup failed. Paste the latitude and longitude from Google Maps.'}
+}
+
+/* ---------- guided tour (practice copy) ---------- */
+const T={i:0,open:true,wo:null};
+const S2=()=>T.wo&&wo(T.wo);
+const STEPS=[
+ {t:'Sign in as a customer',d:'Type service@bayareaauto.example in the email box and tap Sign in. This is how a shop’s service manager gets in.',done:()=>V.role==='customer',show:()=>{Object.assign(V,{role:'customer',companyId:'c-sample'});go('c-home')}},
+ {t:'Start a service request',d:'Tap Request service.',done:()=>['c-new','c-done'].includes(V.screen)||!!T.wo,show:()=>{if(V.role!=='customer')Object.assign(V,{role:'customer',companyId:'c-sample'});$('[data-go=c-new]')?$('[data-go=c-new]').click():(V.form={img:'',serial:'',make:'',model:'',bay:'',issues:[],desc:'',down:false,src:'manual',barcode:''},go('c-new'),hold=true)}},
+ {t:'Add the lift’s serial number',d:'Tap Take photo or Upload photo and use a picture of a lift’s serial plate. The app reads the serial number for you. No photo handy? Type one, like RTL12-0918-4471.',done:()=>!!T.wo||(V.form&&(V.form.img||($('#serial')&&$('#serial').value.trim()))),show:()=>{const f=$('#serial');if(f){f.value='RTL12-0918-4471';$('#make').value='Rotary';$('#model').value='SPOA10';f.focus()}}},
+ {t:'Describe the problem and submit',d:'Add the bay, pick a problem such as Won’t go up, mark the lift as down if it’s unsafe, then tap Submit request.',done:()=>!!T.wo,show:()=>{const b=$('#bay');if(b)b.value='Bay 2';const c=$('[data-issue="Won’t go up"]');if(c&&!c.classList.contains('on'))c.click();const d=$('#down');if(d)d.checked=true;$('#submit')?.click()}},
+ {t:'Switch to the dispatcher',d:'Open the Preview menu at the top of the screen and choose Owner / Dispatch. Your new request is now in the work-order queue.',done:()=>V.role==='owner',show:()=>{V.role='owner';go('o-queue')}},
+ {t:'Review the new request',d:'Tap your request in the list (look for today’s case number). You’ll see the serial number, the problem, the shop’s contacts and the photo.',done:()=>V.role==='owner'&&V.screen==='wo'&&V.sel===T.wo,show:()=>{V.role='owner';go('wo',{sel:T.wo})}},
+ {t:'Dispatch a technician',d:'Under Review and dispatch, choose Jake Turner, pick a time if you like, add a note, and tap Dispatch.',done:()=>!!(S2()&&S2().techId),show:()=>{const s=$('#atech');if(s){s.value='t-sample';$('#dispatch').click()}}},
+ {t:'Plan the route',d:'Tap Map at the bottom. Under Plan a route, choose Jake Turner. You’ll see his jobs as a day-by-day schedule from HQ (7:30 AM start, 2.5 hours per job) and a Google Maps button for each day.',done:()=>V.screen==='o-map'&&!!V.rt,show:()=>{V.rt='t-sample';go('o-map')}},
+ {t:'See it as the technician',d:'In the Preview menu at the top, choose Preview tech: Jake Turner, then tap My route.',done:()=>V.role==='tech'&&V.screen==='t-route',show:()=>{Object.assign(V,{role:'tech',techId:'t-sample'});go('t-route')}},
+ {t:'Work the job',d:'Open your request from the route (tap its case number), then tap On my way, Arrived on site, add work notes, and Mark complete.',done:()=>!!(S2()&&S2().status==='complete'),show:()=>{Object.assign(V,{role:'tech',techId:'t-sample'});if(V.screen!=='wo')return go('wo',{sel:T.wo});const b=$('[data-st]');if(b)b.click()}},
+ {t:'That’s the whole loop',d:'The customer can now see the job marked complete under Your requests. Please share what worked, what was confusing and what’s missing: tell the person who sent you the link.',done:()=>false,show:null},
+];
+function tourCheck(){
+  if(!T.wo&&V.screen==='c-done')T.wo=V.sel;
+  let moved=false;while(T.i<STEPS.length-1&&STEPS[T.i].done()){T.i++;moved=true}
+  return moved;
+}
+function tourHTML(){
+  const s=STEPS[T.i];
+  if(!T.open)return `<div class="tour mini" role="region" aria-label="Guided walkthrough"><button class="btn sm gold" id="tourOpen">Show guide · step ${T.i+1} of ${STEPS.length}</button></div>`;
+  return `<div class="tour" role="region" aria-label="Guided walkthrough"><div class="tbar"><span>Step ${T.i+1} of ${STEPS.length}</span><button class="tx" id="tourHide" aria-label="Hide guide">Hide</button></div>
+<div class="tprog" aria-hidden="true"><i style="width:${Math.round((T.i+1)/STEPS.length*100)}%"></i></div>
+<div aria-live="polite"><h2 class="tt">${esc(s.t)}</h2><p class="td">${esc(s.d)}</p></div>
+<div class="row" style="gap:8px">${T.i?'<button class="btn ghost sm" id="tourBack">Back</button>':''}${s.show?'<button class="btn sm" id="tourShow">Do it for me</button>':'<button class="btn sm" id="tourRestart">Start over</button>'}</div></div>`;
+}
+function tourPaint(){let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';document.body.append(el)}el.innerHTML=tourHTML();document.body.classList.toggle('hastabs',!!$('.tabs'))}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='tourHide'){T.open=false;tourPaint()}
+  else if(t.id==='tourOpen'){T.open=true;tourPaint()}
+  else if(t.id==='tourBack'){T.i=Math.max(0,T.i-1);tourPaint()}
+  else if(t.id==='tourShow'){const s=STEPS[T.i];s.show&&s.show();setTimeout(()=>{tourCheck();tourPaint()},60)}
+  else if(t.id==='tourRestart'){location.reload()}
+  else setTimeout(()=>{if(tourCheck())tourPaint();else tourPaint()},60)});
+document.addEventListener('input',()=>{if(tourCheck())tourPaint()});
+document.addEventListener('change',()=>setTimeout(()=>{tourCheck();tourPaint()},60));
+
+/* ---------- render ---------- */
+function render(){setTimeout(()=>{tourCheck();tourPaint()},0);
+  if(hold&&V.screen==='c-new'){const r=$('#readout');if(r)r.innerHTML=readout();const b=$('#submit');if(b){b.disabled=V.busy;b.textContent=V.busy?'Sending…':'Submit request'}const ce=$('#cerr');if(ce)ce.innerHTML=notes();return}
+  const fn=SCR[V.screen]||SCR.login;
+  const qFocus=document.activeElement&&document.activeElement.id==='q';const pos=qFocus?document.activeElement.selectionStart:0;
+  $('#app').innerHTML=`<button class="skip" id="skip">Skip to main content</button>`+header()+`<main id="main" tabindex="-1">`+fn()+foot()+`</main>`+tabs();
+  const h=$('main h1');document.title=(h?h.innerText.replace(/\s+/g,' ').trim().toLowerCase().replace(/^\S/,c=>c.toUpperCase()).replace(/\bbw-/gi,'BW-')+' \u00b7 ':'')+'Blue Wave Service';
+  if(qFocus){const q=$('#q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(e){}}}
+  if(V.screen==='wo'){const id=V.sel;loadPhoto(id).then(u=>{const el=$('#wophoto');if(!el||V.sel!==id)return;el.innerHTML='';if(u){const i=new Image();i.src=u;i.alt='Serial plate photo for case '+(wo(id)?.number||'');el.append(i)}else el.innerHTML='<p class="hint" style="padding:20px">No photo attached.</p>'})}
+}
+
+/* ---------- photo + reading ---------- */
+function loadImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
+function shrink(img,max,q){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+async function readBarcode(img){
+  try{if('BarcodeDetector' in window){const d=new BarcodeDetector();const r=await d.detect(img);if(r&&r[0])return r[0].rawValue}}catch(e){}
+  try{if(window.ZXing&&ZXing.BrowserMultiFormatReader){const r=await new ZXing.BrowserMultiFormatReader().decodeFromImageElement(img);if(r)return r.getText()}}catch(e){}
+  return null;
+}
+let tessP=null;
+function loadTess(){return tessP||(tessP=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error('load'))};document.head.append(sc)}))}
+async function ocr(img){
+  const Tz=await loadTess();const c=shrink(img,1800,1);const x=c.getContext('2d');const d=x.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){const g=.299*a[i]+.587*a[i+1]+.114*a[i+2];const v=Math.max(0,Math.min(255,(g-128)*1.6+128));a[i]=a[i+1]=a[i+2]=v}x.putImageData(d,0,0);
+  const r=await Tz.recognize(c,'eng',{logger:m=>{if(m.status==='recognizing text'&&V.form){V.form.reading='Reading the serial plate\u2026 '+Math.round(m.progress*100)+'%';const el=$('#readout');if(el)el.innerHTML=readout()}}});
+  return (r&&r.data&&r.data.text)||'';
+}
+function parsePlate(txt){
+  const up=String(txt).toUpperCase().replace(/[|]/g,'I');let serial=null,model=null,make=null;
+  const sm=up.match(/(?:SERIAL\s*(?:NO\.?|NUMBER|#)?|S\s*\/\s*N|SER\.?\s*NO\.?)\s*[:.#\-]?\s*([A-Z0-9][A-Z0-9\-\/]{3,24})/);if(sm)serial=sm[1];
+  const mm=up.match(/MODEL\s*(?:NO\.?|#)?\s*[:.#\-]?\s*([A-Z0-9][A-Z0-9\-\/]{1,20})/);if(mm)model=mm[1];
+  const brands=['ROTARY','CHALLENGER','BENDPAK','MOHAWK','HUNTER','FORWARD','DANNMAR','ATLAS','STERTIL','KONI','AMMCO','DOVER','EAGLE','TITAN'];
+  const b=brands.find(x=>up.includes(x));if(b)make=b.charAt(0)+b.slice(1).toLowerCase();if(make==='Bendpak')make='BendPak';
+  if(!serial){const toks=up.match(/[A-Z0-9][A-Z0-9\-]{5,24}/g)||[];const cand=toks.filter(t=>/\d{3,}/.test(t)&&t!==model).sort((p,q)=>q.replace(/\D/g,'').length-p.replace(/\D/g,'').length);serial=cand[0]||null}
+  return{serial,make,model};
+}
+async function onPhoto(file){
+  if(!file)return;const f=V.form;
+  let img;try{img=await loadImg(file)}catch(e){f.readMsg='That photo couldn’t be opened. Try another.';return render()}
+  let q=.6,c=shrink(img,800,q),url=c.toDataURL('image/jpeg',q);
+  while(url.length>110000&&q>.3){q-=.15;url=c.toDataURL('image/jpeg',q)}
+  if(url.length>110000){c=shrink(img,600,.5);url=c.toDataURL('image/jpeg',.5)}
+  f.img=url;f.reading='Looking for a barcode…';f.readMsg='';captureForm();hold=false;render();hold=true;
+  const bc=await readBarcode(img);
+  if(bc){f.barcode=bc;if(!f.serial){f.serial=bc;f.src='barcode'}}
+  if(!sample){
+    f.reading='Reading the serial plate\u2026';render();
+    try{const txt=await ocr(img);const p=parsePlate(txt);
+      if(p.serial&&!bc){f.serial=p.serial;f.src='photo'}
+      if(p.make&&!f.make)f.make=p.make;if(p.model&&!f.model)f.model=p.model;
+      f.readMsg=p.serial||bc?'Serial read from photo. Check it matches the plate and fix any wrong characters.':'Couldn\u2019t find a serial number in that photo. Retake it closer and straight on, or type it below.';
+    }catch(e){f.readMsg=bc?'Barcode read. Check the serial below.':'Automatic reading didn\u2019t load. Type the serial number below.'}
+    f.reading='';return refreshFields()}
+  f.reading='Reading the serial plate…';render();
+  try{
+    const blob=await new Promise(r=>shrink(img,1600,.85).toBlob(r,'image/jpeg',.85));
+    const out=await sample.json('This photo should show the data plate or serial number label on an automotive vehicle lift (brands like Rotary, Challenger, BendPak, Mohawk, Hunter). Read it carefully and copy characters exactly as printed, keeping dashes. Reply with only JSON: {"serial":string|null,"make":string|null,"model":string|null,"capacity":string|null,"confidence":"high"|"medium"|"low","note":string}. Use null for anything you cannot read. "note" is one short sentence about photo quality if something was hard to read, else "".'+(bc?' A barcode on the label decoded as: '+bc:''),{images:[blob]});
+    if(out&&typeof out==='object'){
+      if(out.serial){f.serial=String(out.serial).trim().slice(0,60);f.src='photo'}
+      if(out.make&&!f.make)f.make=String(out.make).slice(0,40);
+      if(out.model&&!f.model)f.model=String(out.model).slice(0,40);
+      f.readMsg=out.serial?(out.confidence==='low'?'Read with low confidence. Please double-check the serial.':'Serial read from photo. Check it matches the plate.')+(out.note?' '+String(out.note).slice(0,140):''):'Couldn’t find a serial number in that photo. '+(out.note?String(out.note).slice(0,140)+' ':'')+'Retake it closer, or type it below.';
+    }
+  }catch(e){
+    f.readMsg=e&&e.code==='not_granted'?'Automatic reading was turned off. Type the serial number below.':e&&e.code==='rate_limited'?'Reading is busy right now. Type the serial or try again shortly.':'Couldn’t read the photo automatically. Type the serial number below.';
+    if(e&&['not_granted','sampling_disabled','images_unavailable','not_declared'].includes(e.code))sample=null;
+  }
+  f.reading='';refreshFields();
+}
+function refreshFields(){const f=V.form;if(V.screen!=='c-new')return;for(const k of ['serial','make','model']){const el=$('#'+k);if(el)el.value=f[k]||''}const r=$('#readout');if(r)r.innerHTML=readout()}
+function captureForm(){const f=V.form;if(!f||V.screen!=='c-new')return;for(const k of ['serial','make','model','bay','desc']){const el=$('#'+k);if(el)f[k]=el.value}const d=$('#down');if(d)f.down=d.checked}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const pin=e.target.closest('[data-pin]');if(pin){const ws=S.workorders.filter(w=>w.companyId===pin.dataset.pin&&OPEN.includes(w.status));if(ws.length===1)return go('wo',{sel:ws[0].id});V.q=co(pin.dataset.pin)?.name||'';V.filter='open';return go(V.role==='tech'?'t-list':'o-queue')}
+  const t=e.target.closest('button,[data-open]');if(!t)return;const d=t.dataset;
+  if(t.id==='resetdata'){if(!V.rst){V.rst=true;return render()}try{localStorage.removeItem(KEY)}catch(e){}location.reload();return}
+  if(t.id==='skip'){const m=$('#main');if(m)m.focus();return}
+  if(d.back){return go(V.prev||'login')}
+  if(d.go==='a11y'){V.prev=V.screen;return go('a11y')}
+  if(d.go){if(d.go==='owner'){V.role='owner';return go('o-queue')}if(d.go==='c-new'){V.form={img:'',serial:'',make:'',model:'',bay:'',issues:[],desc:'',down:false,src:'manual',barcode:''};go('c-new');hold=true;return}return go(d.go,{confirm:false})}
+  if(d.open)return go('wo',{sel:d.open});
+  if(d.filter){V.filter=d.filter;return render()}
+  if(d.issue!==undefined){const f=V.form;const i=f.issues.indexOf(d.issue);i<0?f.issues.push(d.issue):f.issues.splice(i,1);t.classList.toggle('on');t.setAttribute('aria-pressed',i<0);return}
+  if(d.editCo!==undefined){V.edit=d.editCo?JSON.parse(JSON.stringify(co(d.editCo))):{name:'',legal:'',address:'',phone:'',notes:'',contacts:[{name:'',role:'',email:'',phone:''}]};return go('o-co',{confirm:false})}
+  if(d.editT!==undefined){V.edit=d.editT?{...tech(d.editT)}:{name:'',email:'',phone:'',active:true};return go('o-t',{confirm:false})}
+  if(t.id==='addk'){readContacts();V.edit.contacts.push({name:'',role:'',email:'',phone:''});readCo();return render()}
+  if(d.rmk!==undefined){readContacts();readCo();V.edit.contacts.splice(+d.rmk,1);return render()}
+  if(t.id==='delco'){if(!V.confirm){V.confirm=true;return render()}return act(async()=>{await del('companies',V.edit.id);go('o-companies',{confirm:false})})}
+  if(t.id==='delt'){if(!V.confirm){V.confirm=true;return render()}return act(async()=>{await del('techs',V.edit.id);go('o-techs',{confirm:false})})}
+  if(t.id==='submit')return submitWO();
+  if(d.mf){V.mf=d.mf;return render()}
+  if(d.whole){V.whole=!V.whole;return render()}
+  if(t.id==='askplan')return askPlan();
+  if(t.id==='locate')return locate();
+  if(t.id==='editsched'){V.es=true;return render()}
+  if(t.id==='cancelsched'){V.es=false;return render()}
+  if(t.id==='savesched'){const st=$('#ss').value,en=$('#se').value,la=$('#sl').value,sv=+$('#sv').value;if(!okHM(st)||!okHM(en)||!okHM(la)||!(sv>0&&sv<=10)||mins(en)<=mins(st)||mins(la)<mins(en)){V.err='Check the times: start before end, latest out at or after end, 0.5\u201310 hours per job.';return render()}return act(async()=>{await put('config','schedule',{start:st,end:en,late:la,svc:sv});V.es=false})}
+  if(t.id==='schedall'){const tn=tech(V.rt)?.name;const open=S.workorders.filter(w=>OPEN.includes(w.status));const days=schedule(stopsFor(open.filter(w=>w.techId===V.rt||(V.ru&&!w.techId))),V.rd,V.rdate,V.rl);const svc=sched().svc*60;const ups=[];
+    days.forEach(d=>d.legs.forEach(l=>l.s.wos.forEach((w,k)=>{const when=d.date+'T'+hhmm(l.arr+k*svc);if(w.techId!==V.rt||w.when!==when)ups.push([w,when])})));
+    return act(async()=>{for(const[w,when]of ups){await patch('workorders',w.id,{techId:V.rt,when,status:['new','reviewed'].includes(w.status)?'dispatched':w.status,updatedAt:now(),hist:[...(w.hist||[]),{at:now(),t:'Scheduled with '+tn+' for '+dayName(when.slice(0,10))+' '+hm(mins(when.slice(11)))}]})}V.ru=false})}
+  if(t.id==='dispatch')return dispatch();
+  if(t.id==='savenote'){const w=wo(V.sel);const n=$('#tnote').value.trim();return act(()=>patch('workorders',w.id,{techNotes:n,updatedAt:now(),hist:[...(w.hist||[]),{at:now(),t:'Tech notes updated'}]}))}
+  if(d.st){const w=wo(V.sel);const n=$('#tnote')?.value.trim();const who=V.role==='tech'?tech(V.techId)?.name:'Dispatch';
+    return act(()=>patch('workorders',w.id,{status:d.st,updatedAt:now(),...(n!==undefined?{techNotes:n}:{}),hist:[...(w.hist||[]),{at:now(),t:STATUS[d.st]+' — '+(who||'')}]}))}
+});
+document.addEventListener('keydown',e=>{const pin=e.target.closest&&e.target.closest('[data-pin]');if(pin&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pin.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='cam'||t.id==='lib'){captureForm();onPhoto(t.files[0]);t.value=''}
+  if(t.id==='rt'){V.rt=t.value;return render()}if(t.id==='ru'){V.ru=t.checked;return render()}if(t.id==='rd'){V.rd=t.checked;return render()}if(t.id==='rl'){V.rl=t.checked;return render()}if(t.id==='rdate'){V.rdate=t.value||nextWorkday();return render()}
+  if(t.id==='viewas'){const v=t.value;if(v==='owner'){V.role='owner';go('o-queue')}else if(v.startsWith('c:')){Object.assign(V,{role:'customer',companyId:v.slice(2)});go('c-home')}else{Object.assign(V,{role:'tech',techId:v.slice(2)});go('t-list')}}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){V.q=e.target.value;const l=$('#list');if(l){const tmp=document.createElement('div');tmp.innerHTML=SCR[V.screen]();const nl=tmp.querySelector('#list');if(nl)l.innerHTML=nl.innerHTML}}
+  if(e.target.id==='serial'&&V.form)V.form.src='manual';
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const id=e.target.id;
+  if(id==='login')return enter($('#em').value);
+  if(id==='coform'){readContacts();readCo();const c=V.edit;c.contacts=c.contacts.filter(k=>k.name||k.email||k.phone);if(!c.name.trim())return;
+    const cid=c.id||'c-'+rid();return act(async()=>{await put('companies',cid,{name:c.name.trim(),legal:c.legal.trim(),address:c.address.trim(),phone:c.phone.trim(),...(okLL(+c.lat,+c.lng)?{lat:+c.lat,lng:+c.lng}:{}),notes:(c.notes||'').trim(),contacts:c.contacts.map(k=>({name:k.name.trim(),role:k.role.trim(),email:lc(k.email),phone:k.phone.trim()})),createdAt:c.createdAt||now()});go('o-companies')})}
+  if(id==='tform'){const t=V.edit;const tid=t.id||'t-'+rid();const row={name:$('#tn').value.trim(),email:lc($('#te').value),phone:$('#tp').value.trim(),active:$('#ta').checked};return act(async()=>{await put('techs',tid,row);go('o-techs')})}
+});
+function readCo(){const c=V.edit;if(!$('#cn'))return;c.lat=$('#clat').value.trim();c.lng=$('#clng').value.trim();c.name=$('#cn').value;c.legal=$('#cl').value;c.address=$('#ca').value;c.phone=$('#cp').value;c.notes=$('#cnotes').value}
+function readContacts(){document.querySelectorAll('[data-k]').forEach(r=>{const k=V.edit.contacts[+r.dataset.k];if(k)r.querySelectorAll('[data-f]').forEach(i=>k[i.dataset.f]=i.value)})}
+
+async function submitWO(){
+  captureForm();const f=V.form;const c=co(V.companyId);
+  if(!f.img&&!f.serial){V.err='Add a photo of the serial plate or type the serial number.';hold=false;render();hold=true;focusErr();return}
+  if(!f.issues.length&&!f.desc.trim()){V.err='Tell us what’s wrong: pick a problem or add details.';hold=false;render();hold=true;focusErr();return}
+  const d=new Date();const num='BW-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+rid().slice(0,4).toUpperCase();
+  const row={number:num,companyId:c.id,companyName:c.name,serial:f.serial.trim().toUpperCase(),serialSource:f.serial.trim()?f.src:'none',barcode:f.barcode||'',make:f.make.trim(),model:f.model.trim(),bay:f.bay.trim(),issues:f.issues.slice(),desc:f.desc.trim(),down:!!f.down,status:'new',by:me.email||'customer',hasPhoto:!!f.img,createdAt:now(),updatedAt:now(),hist:[{at:now(),t:'Request submitted by '+(me.email||'customer')}]};
+  V.busy=true;render();
+  try{if(f.img)await savePhoto(num,f.img);await put('workorders',num,row);V.busy=false;V.form=null;go('c-done',{sel:num})}
+  catch(e){V.busy=false;V.err='Your request didn’t send ('+(e&&e.code||'error')+'). '+(e&&e.code==='invalid_argument'?'Your account can’t submit here yet. Call Blue Wave.':'Please try again.');hold=false;render();hold=true;focusErr()}
+}
+function dispatch(){
+  const w=wo(V.sel);const tid=$('#atech').value;if(!tid){V.err='Choose a technician first.';return render()}
+  const when=$('#awhen').value;const note=$('#anote').value.trim();const tn=tech(tid)?.name;
+  act(()=>patch('workorders',w.id,{techId:tid,when,dispatchNote:note,status:['new','reviewed'].includes(w.status)?'dispatched':w.status,updatedAt:now(),hist:[...(w.hist||[]),{at:now(),t:'Dispatched to '+tn+(when?' for '+fmt(new Date(when).getTime()):'')}]}));
+}
+
+/* ---------- start ---------- */
+if(!restore())sampleData();render();
+(async()=>{
+  const use=n=>window.claude&&claude.use?Promise.resolve(claude.use(n)).catch(()=>null):Promise.resolve(null);
+  const [d,u,s]=[null,null,await use('sample')];
+  user=u;sample=s;
+  if(s){try{const l=await s.limits();if(!l.images)sample=null}catch(e){sample=null}}
+  if(false&&u){try{isAdmin=!!(await u.isOwner())||!!(await u.canEdit());const m=await u.me();if(m){me.email=m.email||'';me.name=m.name||''}}catch(e){}}
+  isAdmin=true;
+  render();
+})();
+}
+</script>
+</body>
+</html>
